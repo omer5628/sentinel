@@ -1,0 +1,7 @@
+FROM sentinel-worker:compose-candidate
+
+WORKDIR /app
+
+COPY --chown=sentinel:sentinel src/ /app/src/
+
+ENV PYTHONPATH=/app/src

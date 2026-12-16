@@ -1,0 +1,22 @@
+# Isolated smoke-test profile only. Do not use for a public or production UI.
+uiApi:
+  enabled: true
+  readOnly: true
+  replicaCount: 1
+  image:
+    repository: sentinel-api
+    tag: torch-2.12.1
+    pullPolicy: Never
+  service:
+    port: 8001
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "128Mi"
+    limits:
+      cpu: "250m"
+      memory: "512Mi"
+
+# The existing Nginx frontend removes /api and forwards to this service.
+frontend:
+  apiUpstream: "sentinel-ui-api:8001"

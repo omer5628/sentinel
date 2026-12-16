@@ -1,0 +1,20 @@
+{{- $uiApi := .Values.uiApi | default dict -}}
+{{- if ($uiApi.enabled | default false) }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinel-ui-api
+  labels:
+    app.kubernetes.io/name: sentinel-ui-api
+    app.kubernetes.io/component: ui-backend
+    app.kubernetes.io/part-of: sentinel
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: sentinel-ui-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: {{ .Values.uiApi.service.port }}
+      targetPort: http
+{{- end }}

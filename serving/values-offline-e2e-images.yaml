@@ -1,0 +1,12 @@
+# Offline E2E: use preloaded official Serving images.
+# Apply after serving/values-sentinel.yaml.
+
+clearml_serving_inference:
+  image:
+    repository: allegroai/clearml-serving-inference
+    tag: "1.3.2"
+
+clearml_serving_triton:
+  image:
+    repository: allegroai/clearml-serving-triton
+    tag: "1.3.2"

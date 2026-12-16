@@ -1,0 +1,21 @@
+image	build service	Dockerfile	base provider
+allegroai/clearml-serving-inference:1.3.1	clearml-serving-inference	infra/docker/vendor/JFROG_IMAGE_ALLEGROAI_CLEARML_SERVING_INFERENCE_1_3_1/Dockerfile	JFROG_IMAGE_ALLEGROAI_CLEARML_SERVING_INFERENCE_1_3_1
+allegroai/clearml-serving-triton:1.3.1	clearml-serving-triton	infra/docker/vendor/JFROG_IMAGE_ALLEGROAI_CLEARML_SERVING_TRITON_1_3_1/Dockerfile	JFROG_IMAGE_ALLEGROAI_CLEARML_SERVING_TRITON_1_3_1
+clearml/server:latest	clearml-apiserver	infra/docker/vendor/JFROG_IMAGE_CLEARML_SERVER_LATEST/Dockerfile	JFROG_IMAGE_CLEARML_SERVER_LATEST
+docker.io/jenkins/jenkins:2.568.3-jdk21	jenkins	infra/docker/vendor/JFROG_IMAGE_DOCKER_IO_JENKINS_JENKINS_2_568_3_JDK21/Dockerfile	JFROG_IMAGE_DOCKER_IO_JENKINS_JENKINS_2_568_3_JDK21
+elasticsearch:8.19.9	clearml-elasticsearch	infra/docker/vendor/JFROG_IMAGE_ELASTICSEARCH_8_19_9/Dockerfile	JFROG_IMAGE_ELASTICSEARCH_8_19_9
+grafana/grafana:13.0.10-ubuntu	grafana	infra/docker/vendor/JFROG_IMAGE_GRAFANA_GRAFANA_13_0_10_UBUNTU/Dockerfile	JFROG_IMAGE_GRAFANA_GRAFANA_13_0_10_UBUNTU
+grafana/loki:3.5.12	loki	infra/docker/vendor/JFROG_IMAGE_GRAFANA_LOKI_3_5_12/Dockerfile	JFROG_IMAGE_GRAFANA_LOKI_3_5_12
+jaegertracing/all-in-one:1.71.0	jaeger	infra/docker/vendor/JFROG_IMAGE_JAEGERTRACING_ALL_IN_ONE_1_71_0/Dockerfile	JFROG_IMAGE_JAEGERTRACING_ALL_IN_ONE_1_71_0
+mongo:8.0.15	clearml-mongo	infra/docker/vendor/JFROG_IMAGE_MONGO_8_0_15/Dockerfile	JFROG_IMAGE_MONGO_8_0_15
+postgres:16-alpine	postgres	infra/docker/vendor/JFROG_IMAGE_POSTGRES_16_ALPINE/Dockerfile	JFROG_IMAGE_POSTGRES_16_ALPINE
+prom/alertmanager:v0.28.1	alertmanager	infra/docker/vendor/JFROG_IMAGE_PROM_ALERTMANAGER_V0_28_1/Dockerfile	JFROG_IMAGE_PROM_ALERTMANAGER_V0_28_1
+prom/prometheus:v3.10.0	prometheus	infra/docker/vendor/JFROG_IMAGE_PROM_PROMETHEUS_V3_10_0/Dockerfile	JFROG_IMAGE_PROM_PROMETHEUS_V3_10_0
+rabbitmq:3-management	rabbitmq	infra/docker/vendor/JFROG_IMAGE_RABBITMQ_3_MANAGEMENT/Dockerfile	JFROG_IMAGE_RABBITMQ_3_MANAGEMENT
+redis:7-alpine	redis	infra/docker/vendor/JFROG_IMAGE_REDIS_7_ALPINE/Dockerfile	JFROG_IMAGE_REDIS_7_ALPINE
+redis:8.2.3	clearml-redis	infra/docker/vendor/JFROG_IMAGE_REDIS_8_2_3/Dockerfile	JFROG_IMAGE_REDIS_8_2_3
+sentinel-api:compose-candidate	api	infra/docker/release/Dockerfile.api	JFROG_* build args
+sentinel-frontend:compose-candidate	frontend	infra/docker/release/Dockerfile.frontend	JFROG_* build args
+sentinel-train:compose-candidate	train	infra/docker/release/Dockerfile.train	JFROG_* build args
+sentinel-validator:compose-candidate	validator	infra/docker/release/Dockerfile.validator	JFROG_* build args
+sentinel-worker:compose-candidate	worker	infra/docker/release/Dockerfile.worker	JFROG_* build args

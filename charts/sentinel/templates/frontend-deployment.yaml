@@ -1,0 +1,60 @@
+{{- $frontend := .Values.frontend | default dict -}}
+{{- if ($frontend.enabled | default false) }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-frontend
+  labels:
+    app.kubernetes.io/name: sentinel-frontend
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: sentinel
+spec:
+  replicas: {{ .Values.frontend.replicaCount }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sentinel-frontend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sentinel-frontend
+        app.kubernetes.io/component: frontend
+        app.kubernetes.io/part-of: sentinel
+    spec:
+      {{- if .Values.registry.existingPullSecret }}
+      imagePullSecrets:
+        - name: {{ .Values.registry.existingPullSecret | quote }}
+      {{- end }}
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+          env:
+            - name: API_UPSTREAM
+              value: {{ .Values.frontend.apiUpstream | default (printf "sentinel-api:%v" .Values.api.service.port) | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: {{ .Values.frontend.resources.requests.cpu | quote }}
+              memory: {{ .Values.frontend.resources.requests.memory | quote }}
+            limits:
+              cpu: {{ .Values.frontend.resources.limits.cpu | quote }}
+              memory: {{ .Values.frontend.resources.limits.memory | quote }}
+{{- end }}

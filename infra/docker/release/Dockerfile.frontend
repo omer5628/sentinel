@@ -1,0 +1,35 @@
+cat > infra/docker/release/Dockerfile.frontend <<'DOCKERFILE'
+ARG NODE_BASE_IMAGE
+ARG NGINX_BASE_IMAGE
+
+FROM ${NODE_BASE_IMAGE} AS builder
+
+WORKDIR /app
+
+ARG NPM_REGISTRY_URL
+
+ENV npm_config_registry=${NPM_REGISTRY_URL} \
+    npm_config_replace_registry_host=always \
+    npm_config_audit=false \
+    npm_config_fund=false
+
+COPY frontend/package.json frontend/package-lock.json ./
+COPY frontend/verify-jfrog-npm.cjs ./
+
+# Reject unapproved dependency sources before npm ci.
+RUN node verify-jfrog-npm.cjs
+
+# Install the exact versions defined in package-lock.json.
+RUN npm ci --no-audit --no-fund
+
+COPY frontend/ ./
+
+RUN npm run build
+
+FROM ${NGINX_BASE_IMAGE} AS runtime
+
+COPY infra/compose/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist/ /usr/share/nginx/html/
+
+EXPOSE 80
+DOCKERFILE

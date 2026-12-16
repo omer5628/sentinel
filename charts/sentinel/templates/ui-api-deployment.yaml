@@ -1,0 +1,118 @@
+{{- $uiApi := .Values.uiApi | default dict -}}
+{{- if ($uiApi.enabled | default false) }}
+{{- if not $uiApi.readOnly }}
+{{- fail "UI API smoke deployment requires uiApi.readOnly=true; writable mode is not authorized" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinel-ui-api
+  labels:
+    app.kubernetes.io/name: sentinel-ui-api
+    app.kubernetes.io/component: ui-backend
+    app.kubernetes.io/part-of: sentinel
+spec:
+  replicas: {{ .Values.uiApi.replicaCount }}
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sentinel-ui-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: sentinel-ui-api
+        app.kubernetes.io/component: ui-backend
+        app.kubernetes.io/part-of: sentinel
+    spec:
+      containers:
+        - name: ui-api
+          image: "{{ .Values.uiApi.image.repository }}:{{ .Values.uiApi.image.tag }}"
+          imagePullPolicy: {{ .Values.uiApi.image.pullPolicy }}
+          # Smoke-test-only: remove all state-changing HTTP methods at server startup.
+          # This protects the Producer and human-labeling endpoints even via the ClusterIP.
+          command: ["python", "-c"]
+          args:
+            - |
+              import uvicorn
+              from sentinel.ui.api import app
+
+              blocked = {"POST", "PUT", "PATCH", "DELETE"}
+              app.router.routes = [
+                  route for route in app.router.routes
+                  if not (blocked & set(getattr(route, "methods", ()) or ()))
+              ]
+              uvicorn.run(app, host="0.0.0.0", port={{ .Values.uiApi.service.port }})
+          ports:
+            - name: http
+              containerPort: {{ .Values.uiApi.service.port }}
+              protocol: TCP
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: sentinel-common-config
+                  key: POSTGRES_HOST
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: sentinel-common-config
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: sentinel-common-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret | quote }}
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret | quote }}
+                  key: POSTGRES_PASSWORD
+            - name: RABBITMQ_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: sentinel-common-config
+                  key: RABBITMQ_HOST
+            - name: RABBITMQ_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: sentinel-common-config
+                  key: RABBITMQ_PORT
+            - name: RABBITMQ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret | quote }}
+                  key: RABBITMQ_USERNAME
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secrets.existingSecret | quote }}
+                  key: RABBITMQ_PASSWORD
+          readinessProbe:
+            httpGet:
+              path: /live
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /live
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+          resources:
+            requests:
+              cpu: {{ .Values.uiApi.resources.requests.cpu | quote }}
+              memory: {{ .Values.uiApi.resources.requests.memory | quote }}
+            limits:
+              cpu: {{ .Values.uiApi.resources.limits.cpu | quote }}
+              memory: {{ .Values.uiApi.resources.limits.memory | quote }}
+{{- end }}

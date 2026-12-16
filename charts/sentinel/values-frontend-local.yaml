@@ -1,0 +1,18 @@
+# Opt-in frontend profile. Keep the existing offline profile unchanged.
+frontend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: sentinel-frontend
+    tag: offline-v1
+    pullPolicy: Never
+  service:
+    type: ClusterIP
+    port: 8080
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"

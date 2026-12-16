@@ -1,0 +1,66 @@
+ARG PYTHON_BASE_IMAGE
+ARG UV_TOOL_IMAGE
+
+FROM ${UV_TOOL_IMAGE} AS uv-source
+
+FROM ${PYTHON_BASE_IMAGE}
+ARG UV_DEFAULT_INDEX
+ENV UV_DEFAULT_INDEX=${UV_DEFAULT_INDEX}
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=0 \
+    UV_TOOL_BIN_DIR=/opt/uv-bin \
+    UV_TOOL_DIR=/opt/uv-tools \
+    PATH="/opt/uv-bin:/app/.venv/bin:$PATH" \
+    PYTHONPATH="/app/src"
+
+WORKDIR /app
+
+COPY --from=uv-source /usr/local/bin/uv /usr/local/bin/uvx /bin/
+
+COPY pyproject.toml uv.lock ./
+COPY scripts/verify_jfrog_python_lock.py ./scripts/verify_jfrog_python_lock.py
+
+RUN python scripts/verify_jfrog_python_lock.py
+
+RUN uv sync \
+    --frozen \
+    --no-dev \
+    --no-install-project \
+    --no-cache
+
+# Verify ClearML Serving uses the locked project environment.
+RUN python -c "import clearml_serving" \
+    && command -v clearml-serving
+
+COPY src/ ./src/
+COPY conf/ ./conf/
+
+COPY scripts/register_serving_candidate.py \
+     scripts/promote_serving_canary.py \
+     scripts/render_serving_preprocess.py \
+     ./scripts/
+
+COPY serving/preprocess/ ./serving/preprocess/
+COPY scripts/verify_serving_inference.py ./scripts/
+
+COPY data/golden_set.csv ./data/golden_set.csv
+COPY data/golden_set_manifest.json ./data/golden_set_manifest.json
+
+# Training has one stage. Remove packages only after dependency installation.
+RUN apt-get purge -y \
+      libmariadb-dev \
+      libmariadb-dev-compat \
+      libopenexr-dev \
+      libxml2-dev \
+      linux-libc-dev \
+      libmariadb3 \
+      mariadb-common \
+      libopenexr-3-1-30 \
+      libxml2 \
+      openssh-client \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*
+
+ENTRYPOINT ["python", "-m", "sentinel.train"]
